@@ -23,6 +23,17 @@ attr_public uint32_t g_pluginVersion = 0x00000100; // 1.00
 #define GRAIN       256                 // frames par envoi (multiple de 256)
 #define GRAIN_BYTES (GRAIN * 4)         // stereo 16 bits = 4 octets par frame
 #define RING_SIZE   65536               // puissance de 2
+#define PORT_TYPE_BGM 1                 // valeur du port BGM
+
+// Structure d'adresse definie ici (absente de cette toolchain)
+typedef struct {
+    uint8_t  sin_len;
+    uint8_t  sin_family;
+    uint16_t sin_port;
+    struct { uint32_t s_addr; } sin_addr;
+    uint16_t sin_vport;
+    char     sin_zero[6];
+} MySockaddrIn;
 
 static volatile bool g_run = false;
 static volatile uint32_t g_head = 0;    // ecrit par le thread reseau
@@ -40,7 +51,7 @@ static void *net_thread(void *arg)
         return NULL;
     }
 
-    OrbisNetSockaddrIn addr;
+    MySockaddrIn addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_len = sizeof(addr);
     addr.sin_family = ORBIS_NET_AF_INET;
@@ -79,7 +90,7 @@ static void *audio_thread(void *arg)
 {
     sceAudioOutInit();
     int h = sceAudioOutOpen(ORBIS_USER_SERVICE_USER_ID_SYSTEM,
-                            ORBIS_AUDIO_OUT_PORT_TYPE_BGM, 0, GRAIN, 48000,
+                            PORT_TYPE_BGM, 0, GRAIN, 48000,
                             ORBIS_AUDIO_OUT_PARAM_FORMAT_S16_STEREO);
     if (h < 0) {
         final_printf("ps4audio: AudioOutOpen erreur 0x%08x\n", h);
@@ -137,4 +148,3 @@ s32 attr_module_hidden module_stop(s64 argc, const void *args)
 {
     return 0;
 }
-// ca me clc c est une folie ce projet de merde 
