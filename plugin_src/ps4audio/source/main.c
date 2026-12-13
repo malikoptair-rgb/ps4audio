@@ -137,3 +137,4 @@ s32 attr_module_hidden module_stop(s64 argc, const void *args)
 {
     return 0;
 }
+// ca me clc c est une folie ce projet de merde 
